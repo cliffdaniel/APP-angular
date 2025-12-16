@@ -1,0 +1,152 @@
+<div class="subtitle-editor">
+  <!-- Header Actions -->
+  <div class="editor-header">
+    <h3 class="editor-title">
+      <mat-icon>subtitles</mat-icon>
+      Editor de Subtítulos
+    </h3>
+    <div class="header-actions">
+      <input 
+        #subtitleFileInput
+        type="file" 
+        accept=".srt,.vtt" 
+        (change)="onFileSelected($event)"
+        class="hidden"
+      >
+      <button mat-stroked-button color="primary" (click)="openFileDialog()">
+        <mat-icon>upload_file</mat-icon>
+        Importar
+      </button>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Add New Subtitle Form -->
+  <div class="add-subtitle-section">
+    <h4 class="section-title">Agregar Subtítulo</h4>
+    
+    <div class="time-inputs">
+      <mat-form-field appearance="outline" class="time-field">
+        <mat-label>Inicio (s)</mat-label>
+        <input matInput type="number" [(ngModel)]="newSubtitle.startTime" step="0.1" min="0">
+        <button mat-icon-button matSuffix (click)="setCurrentTimeAsStart()" matTooltip="Usar tiempo actual">
+          <mat-icon>schedule</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="time-field">
+        <mat-label>Fin (s)</mat-label>
+        <input matInput type="number" [(ngModel)]="newSubtitle.endTime" step="0.1" min="0">
+        <button mat-icon-button matSuffix (click)="setCurrentTimeAsEnd()" matTooltip="Usar tiempo actual">
+          <mat-icon>schedule</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="text-field">
+      <mat-label>Texto del subtítulo</mat-label>
+      <textarea 
+        matInput 
+        [(ngModel)]="newSubtitle.text" 
+        rows="2"
+        placeholder="Escribe el texto del subtítulo..."
+      ></textarea>
+    </mat-form-field>
+
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="addSubtitle()"
+      [disabled]="!newSubtitle.text?.trim()"
+      class="add-btn"
+    >
+      <mat-icon>add</mat-icon>
+      Agregar Subtítulo
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Subtitle List -->
+  <div class="subtitle-list-section">
+    <div class="list-header">
+      <h4 class="section-title">
+        Subtítulos ({{ subtitles.length }})
+      </h4>
+      <div class="list-actions" *ngIf="subtitles.length > 0">
+        <button mat-button color="primary" (click)="downloadSRT()" matTooltip="Descargar como SRT">
+          <mat-icon>download</mat-icon>
+          SRT
+        </button>
+        <button mat-button color="primary" (click)="downloadVTT()" matTooltip="Descargar como VTT">
+          <mat-icon>download</mat-icon>
+          VTT
+        </button>
+        <button mat-button color="warn" (click)="clearAllSubtitles()" matTooltip="Eliminar todos">
+          <mat-icon>delete_sweep</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="subtitle-list" *ngIf="subtitles.length > 0; else noSubtitles">
+      <mat-card 
+        *ngFor="let subtitle of subtitles" 
+        class="subtitle-card"
+        [class.active]="isCurrentSubtitle(subtitle)"
+        [class.editing]="editingSubtitle?.id === subtitle.id"
+      >
+        <!-- View Mode -->
+        <div *ngIf="editingSubtitle?.id !== subtitle.id" class="subtitle-view">
+          <div class="subtitle-time" (click)="goToSubtitle(subtitle)">
+            <span class="time-badge">
+              {{ formatTimeShort(subtitle.startTime) }} - {{ formatTimeShort(subtitle.endTime) }}
+            </span>
+          </div>
+          <p class="subtitle-content">{{ subtitle.text }}</p>
+          <div class="subtitle-actions">
+            <button mat-icon-button (click)="goToSubtitle(subtitle)" matTooltip="Ir a este tiempo">
+              <mat-icon>play_circle</mat-icon>
+            </button>
+            <button mat-icon-button (click)="editSubtitle(subtitle)" matTooltip="Editar">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteSubtitle(subtitle.id)" matTooltip="Eliminar">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Mode -->
+        <div *ngIf="editingSubtitle?.id === subtitle.id" class="subtitle-edit">
+          <div class="edit-times">
+            <mat-form-field appearance="outline" class="time-field-small">
+              <mat-label>Inicio</mat-label>
+              <input matInput type="number" [(ngModel)]="editingSubtitle.startTime" step="0.1">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="time-field-small">
+              <mat-label>Fin</mat-label>
+              <input matInput type="number" [(ngModel)]="editingSubtitle.endTime" step="0.1">
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" class="edit-text-field">
+            <mat-label>Texto</mat-label>
+            <textarea matInput [(ngModel)]="editingSubtitle.text" rows="2"></textarea>
+          </mat-form-field>
+          <div class="edit-actions">
+            <button mat-button (click)="cancelEdit()">Cancelar</button>
+            <button mat-raised-button color="primary" (click)="saveEdit()">Guardar</button>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <ng-template #noSubtitles>
+      <div class="no-subtitles">
+        <mat-icon>subtitles_off</mat-icon>
+        <p>No hay subtítulos todavía</p>
+        <span>Agrega subtítulos manualmente o importa un archivo .srt/.vtt</span>
+      </div>
+    </ng-template>
+  </div>
+</div>

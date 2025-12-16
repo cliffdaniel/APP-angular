@@ -1,0 +1,49 @@
+<div class="video-page">
+  <div class="page-header">
+    <h1 class="page-title">
+      <span class="title-icon">🎬</span>
+      Editor de Subtítulos para Video
+    </h1>
+    <p class="page-subtitle">
+      Carga un video, agrega subtítulos y descárgalos en formato SRT o VTT
+    </p>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Video Player Section -->
+    <div class="video-section">
+      <app-video-player
+        [subtitles]="subtitles"
+        (timeUpdate)="onTimeUpdate($event)"
+        (videoLoaded)="onVideoLoaded($event)"
+      ></app-video-player>
+
+      <!-- Quick Stats -->
+      <div class="video-stats" *ngIf="videoLoaded">
+        <div class="stat-item">
+          <mat-icon>schedule</mat-icon>
+          <span>Tiempo actual: {{ currentTime | number:'1.1-1' }}s</span>
+        </div>
+        <div class="stat-item">
+          <mat-icon>timer</mat-icon>
+          <span>Duración: {{ videoDuration | number:'1.1-1' }}s</span>
+        </div>
+        <div class="stat-item">
+          <mat-icon>subtitles</mat-icon>
+          <span>{{ subtitles.length }} subtítulo(s)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtitle Editor Section -->
+    <div class="editor-section">
+      <app-subtitle-editor
+        [subtitles]="subtitles"
+        [currentTime]="currentTime"
+        [videoDuration]="videoDuration"
+        (subtitlesChange)="onSubtitlesChange($event)"
+        (seekTo)="onSeekTo($event)"
+      ></app-subtitle-editor>
+    </div>
+  </div>
+</div>
