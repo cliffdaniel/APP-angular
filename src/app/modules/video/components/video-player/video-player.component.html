@@ -1,0 +1,88 @@
+<div class="video-player-container" (mousemove)="onMouseMove()">
+  <!-- File Input Hidden -->
+  <input 
+    #fileInput
+    type="file" 
+    accept="video/*" 
+    (change)="onFileSelected($event)"
+    class="hidden"
+  >
+
+  <!-- Video Element -->
+  <div class="video-wrapper" *ngIf="videoUrl; else noVideo">
+    <video 
+      #videoElement
+      [src]="videoUrl"
+      (loadedmetadata)="onVideoLoaded()"
+      (timeupdate)="onTimeUpdate()"
+      (ended)="onVideoEnded()"
+      (click)="togglePlay()"
+      class="video-element"
+    ></video>
+
+    <!-- Subtitle Overlay -->
+    <div class="subtitle-overlay" *ngIf="currentSubtitle">
+      <span class="subtitle-text">{{ currentSubtitle.text }}</span>
+    </div>
+
+    <!-- Video Controls -->
+    <div class="video-controls" [class.visible]="showControls || !isPlaying">
+      <!-- Progress Bar -->
+      <div class="progress-container">
+        <mat-slider
+          class="progress-slider"
+          [min]="0"
+          [max]="duration"
+          [step]="0.1"
+          [discrete]="false"
+        >
+          <input matSliderThumb [value]="currentTime" (valueChange)="seek({value: $event})">
+        </mat-slider>
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="controls-row">
+        <div class="controls-left">
+          <button mat-icon-button (click)="skipBackward()" matTooltip="Retroceder 5s">
+            <mat-icon>replay_5</mat-icon>
+          </button>
+          
+          <button mat-icon-button (click)="togglePlay()" class="play-btn">
+            <mat-icon>{{ isPlaying ? 'pause' : 'play_arrow' }}</mat-icon>
+          </button>
+          
+          <button mat-icon-button (click)="skipForward()" matTooltip="Adelantar 5s">
+            <mat-icon>forward_5</mat-icon>
+          </button>
+
+          <button mat-icon-button (click)="toggleMute()">
+            <mat-icon>{{ isMuted ? 'volume_off' : 'volume_up' }}</mat-icon>
+          </button>
+
+          <mat-slider class="volume-slider" [min]="0" [max]="1" [step]="0.1">
+            <input matSliderThumb [value]="volume" (valueChange)="setVolume({value: $event})">
+          </mat-slider>
+
+          <span class="time-display">
+            {{ formatTime(currentTime) }} / {{ formatTime(duration) }}
+          </span>
+        </div>
+
+        <div class="controls-right">
+          <button mat-icon-button (click)="openFileDialog()" matTooltip="Cargar otro video">
+            <mat-icon>folder_open</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Video State -->
+  <ng-template #noVideo>
+    <div class="no-video" (click)="openFileDialog()">
+      <mat-icon class="upload-icon">video_library</mat-icon>
+      <p class="upload-text">Haz clic para seleccionar un video</p>
+      <p class="upload-hint">Soporta: MP4, WebM, OGG y otros formatos de video</p>
+    </div>
+  </ng-template>
+</div>
